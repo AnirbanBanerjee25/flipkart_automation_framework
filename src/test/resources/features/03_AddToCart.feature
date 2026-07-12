@@ -3,7 +3,7 @@ Feature: Flipkart Add to Cart Functionality
   Background:
     Given the user navigates to the Flipkart homepage
     And closes the initial popup if it appears
-    And the user searches for the product "Macbook"
+    And the user searches for the product "Laptop"
 
   Scenario: Guest user is prompted to login when adding a product to the cart
     When the user clicks on the first product in the search results

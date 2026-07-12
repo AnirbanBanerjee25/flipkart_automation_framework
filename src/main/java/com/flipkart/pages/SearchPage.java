@@ -17,6 +17,9 @@ public class SearchPage {
     // Flipkart products are usually anchor tags that open in a blank target
     private By firstProduct = By.xpath("//a[@class='k7wcnx']");
 
+    private By brandHeader = By.xpath("//div[@class='iCspr8 AF1m2F']/div[text()='Brand']"); // The accordion header
+    private By brandSearchInput = By.xpath("//input[@placeholder='Search Brand']");
+
     // 2. Constructor
     public SearchPage(WebDriver driver) {
         this.driver = driver;
@@ -46,5 +49,51 @@ public class SearchPage {
     public void clickFirstProduct() {
         WebElement product = wait.until(ExpectedConditions.elementToBeClickable(firstProduct));
         product.click();
+    }
+
+
+    public void selectBrand(String brandName) {
+        // 1. Click the "BRAND" header to expand it
+        driver.findElement(brandHeader).click();
+        try { Thread.sleep(500); } catch (InterruptedException e) {}
+
+        // 2. Enter the brand name in the search box
+        WebElement searchBox = driver.findElement(brandSearchInput);
+        searchBox.clear();
+        searchBox.sendKeys(brandName);
+
+        // 3. Small wait to let the dynamic list filter itself
+        try { Thread.sleep(1000); } catch (InterruptedException e) {}
+
+        // 4. Find the checkbox matching that specific brand and click it
+        //driver.findElement(By.xpath("//div[@title='SONY']//div[@class='ybaCDx']")).click();
+        // Dynamically insert the brandName variable into the XPath
+        driver.findElement(By.xpath("//div[@title='" + brandName.toUpperCase() + "']//div[@class='ybaCDx']")).click();
+
+        // 5. Wait for the page to refresh results
+        try { Thread.sleep(2000); } catch (InterruptedException e) {}
+    }
+    public void sortBy(String option) {
+        // Locate the sort button by its text (e.g., "Price -- Low to High")
+        By sortOption = By.xpath("//div[text()='" + option + "']");
+
+        // Wait for it to be clickable and click
+        wait.until(ExpectedConditions.elementToBeClickable(sortOption)).click();
+
+        // Give the page 2 seconds to refresh results after clicking sort
+        try { Thread.sleep(2000); } catch (InterruptedException e) {}
+    }
+    public java.util.List<Integer> getDisplayedPrices() {
+        // Updated with your correct locator
+        java.util.List<WebElement> priceElements = driver.findElements(By.xpath("//div[@class='hZ3P6w']"));
+        java.util.List<Integer> prices = new java.util.ArrayList<>();
+
+        for (WebElement element : priceElements) {
+            String priceText = element.getText().replaceAll("[^0-9]", ""); // Keep only numbers
+            if (!priceText.isEmpty()) {
+                prices.add(Integer.parseInt(priceText));
+            }
+        }
+        return prices;
     }
 }
